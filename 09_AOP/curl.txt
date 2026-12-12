@@ -1,0 +1,9 @@
+# start: mvn spring-boot:run (port 8089); then run ./curl.sh
+curl localhost:8089/aop/proxy        # the bean is a CGLIB $$SpringCGLIB subclass (proxy revealed)
+curl localhost:8089/aop/timed        # @Timed through the proxy; @Around wraps @Before/@AfterReturning
+curl localhost:8089/aop/self         # self-invocation bypass: this.transfer() -> no @Timed
+curl localhost:8089/aop/self-fixed   # fix via self-injected proxy -> inner transfer IS timed
+curl localhost:8089/aop/final        # final method -> advice silently skipped (CGLIB limit)
+curl localhost:8089/aop/retry        # @Around retry: 2 failures then success
+curl localhost:8089/aop/order        # advice ordering by @Order (Security outer, Timing, Logging)
+curl localhost:8089/aop/throwing     # @AfterThrowing observes the exception

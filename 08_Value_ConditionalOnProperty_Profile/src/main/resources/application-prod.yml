@@ -1,0 +1,11 @@
+app:
+  motd: "hello from the PROD profile file"
+features:
+  new-pricing: false
+pay:
+  url: https://api.pay.example
+  timeout: 1s
+  regions:
+    - IN
+    - US
+    - EU

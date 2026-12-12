@@ -1,0 +1,9 @@
+# start: mvn spring-boot:run (port 8084) — each curl shows a PIPELINE STAGE + its status code
+curl localhost:8084/api/users/42                          # 200 — path binding
+curl "localhost:8084/api/users?page=2&status=ACTIVE"      # 200 — query binding
+curl -X POST localhost:8084/api/users -H 'Content-Type: application/json' -d '{"name":"Ravi","email":"r@x.com","password":"secret123"}'   # 201
+curl -X POST localhost:8084/api/users -H 'Content-Type: application/json' -d '{"name":"","email":"nope","password":"123"}'                # 400 — @Valid at binding
+curl -X POST localhost:8084/api/users -H 'Content-Type: text/plain' -d 'hello'                                                            # 415 — no converter
+curl -X DELETE localhost:8084/api/users/42                # 405 — path matched, verb didn't
+curl localhost:8084/api/nothing                           # 404 — no handler mapped
+curl localhost:8084/api/users/whoami -H 'X-Client: cli'   # 200 — header binding

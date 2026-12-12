@@ -1,0 +1,8 @@
+# start: mvn spring-boot:run (port 8087); then run ./curl.sh for the full walkthrough
+curl localhost:8087/scopes/singleton                 # same instanceId, hits++ (shared, thread-safe)
+curl localhost:8087/scopes/prototype-in-singleton    # frozen repeats; provider/lookup/proxy fresh
+curl localhost:8087/scopes/request                   # inbound==outbound per request, differs across requests
+curl localhost:8087/scopes/proxy                     # CGLIB scoped-proxy class names
+curl -c cj -b cj -X POST 'localhost:8087/scopes/session/items?item=book'   # session cart (cookie jar)
+curl -c cj -b cj localhost:8087/scopes/session
+curl localhost:8087/scopes/custom                    # custom SimpleThreadScope: one per thread

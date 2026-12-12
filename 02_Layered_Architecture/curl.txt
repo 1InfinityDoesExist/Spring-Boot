@@ -1,0 +1,8 @@
+# start: mvn spring-boot:run   (port 8082)
+curl -X POST localhost:8082/api/orders -H 'Content-Type: application/json' -d '{"item":"laptop","total":75000}'
+curl localhost:8082/api/orders/1
+curl localhost:8082/api/orders
+# validation error (400 — @Valid):
+curl -X POST localhost:8082/api/orders -H 'Content-Type: application/json' -d '{"item":"","total":-5}'
+# business rule error (422 — service layer):
+curl -X POST localhost:8082/api/orders -H 'Content-Type: application/json' -d '{"item":"yacht","total":9999999}'

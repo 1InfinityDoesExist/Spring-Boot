@@ -1,0 +1,8 @@
+# The POM is the lesson — read its comments. Then run these Maven commands:
+mvn dependency:tree                    # see the FULL transitive tree + who won conflicts (nearest-wins)
+mvn help:effective-pom | head -60      # the truth serum: pom after parent inheritance merges
+mvn dependency:tree -Dincludes=com.google.guava   # prove the pinned version won
+mvn package                            # runs validate->compile->test->package (cumulative); makes the fat JAR
+mvn package -DskipTests                # compile tests but skip running
+java -jar target/sb03-maven-demo-1.0.0.jar   # the embedded-server fat JAR runs standalone
+curl localhost:8083/ping

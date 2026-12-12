@@ -1,0 +1,9 @@
+# start: mvn spring-boot:run (port 8090); then run ./curl.sh. Each scenario resets first (stock=100).
+curl localhost:8090/tx/state                        # read-only view
+curl -X POST localhost:8090/tx/ok                   # commit: inventory 100 -> 95, audit written
+curl -X POST localhost:8090/tx/fail-unchecked       # order+inventory rolled back, audit (REQUIRES_NEW) survives
+curl -X POST localhost:8090/tx/fail-checked         # THE TRAP: checked exception -> order COMMITS anyway
+curl -X POST localhost:8090/tx/fail-checked-fixed   # rollbackFor=Exception.class -> rolls back
+curl -X POST localhost:8090/tx/swallowed            # caught inside -> commit of half-done work
+curl -X POST localhost:8090/tx/self                 # self-invocation bypass -> save NOT rolled back
+curl -X POST localhost:8090/tx/self-fixed           # via self-injected proxy -> rolls back correctly

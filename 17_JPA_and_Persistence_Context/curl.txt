@@ -1,0 +1,14 @@
+# start: mvn -o spring-boot:run  (port 8097) — full walkthrough in curl.sh (bash curl.sh)
+# each endpoint returns the OBSERVED result (SQL counts from Hibernate Statistics)
+curl localhost:8097/api/jpa/states
+curl localhost:8097/api/jpa/l1-cache/1
+curl localhost:8097/api/jpa/dirty-checking/1
+curl localhost:8097/api/jpa/flush-modes/1
+# N+1: baseline = 1+N, each fix = 1
+curl localhost:8097/api/jpa/n-plus-1
+curl localhost:8097/api/jpa/n-plus-1/join-fetch
+curl localhost:8097/api/jpa/n-plus-1/entity-graph
+curl localhost:8097/api/jpa/n-plus-1/projection
+curl localhost:8097/api/jpa/lazy-init/1
+curl localhost:8097/api/jpa/merge-trap
+curl localhost:8097/api/jpa/get-reference/1

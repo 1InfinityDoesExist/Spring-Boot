@@ -1,0 +1,8 @@
+# start: mvn -o spring-boot:run (port 8093). Full script: curl.sh
+curl localhost:8093/onion -H "X-User: alice"        # ring order down to the controller
+curl localhost:8093/trace/last                       # full onion incl. reverse unwind
+curl -D - -o /dev/null localhost:8093/me             # X-Correlation-Id + X-Elapsed-Ms headers
+curl localhost:8093/me -H "X-User: bob"              # @CurrentUser argument resolver
+curl -o /dev/null -w "%{http_code}\n" localhost:8093/admin -H "X-User: bob"                 # 403 (no role)
+curl localhost:8093/admin -H "X-User: bob" -H "X-Role: ADMIN"                                # 200 granted
+for i in $(seq 1 7); do curl -s -o /dev/null -w "%{http_code} " localhost:8093/quote -H "X-User: carol"; done  # 200x5 then 429

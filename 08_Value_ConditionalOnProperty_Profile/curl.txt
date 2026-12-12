@@ -1,0 +1,13 @@
+# start (no profile): mvn spring-boot:run   (port 8088); then run ./curl.sh
+curl localhost:8088/config/value          # @Value default + SpEL
+curl localhost:8088/config/properties     # @ConfigurationProperties: relaxed binding, Duration, DataSize, List, nested
+curl localhost:8088/config/pricing        # @ConditionalOnProperty bean swap (v1/v2)
+curl localhost:8088/config/gateway        # @Profile bean (fake vs real)
+curl localhost:8088/config/profiles       # active profiles + profile-specific banner
+curl localhost:8088/config/audit          # @ConditionalOnMissingBean: user wins, default backs off
+curl localhost:8088/config/precedence     # winning PropertySource for demo.precedence.value
+curl localhost:8088/actuator/env          # the standard "who won each key" debugger
+# switches:
+#   mvn spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=prod   # REAL gateway, prod motd
+#   DEMO_PRECEDENCE_VALUE=from-env mvn spring-boot:run                              # env beats file
+# fail-fast: blank pay.url in application.yml -> app REFUSES to start (@Validated @NotBlank)

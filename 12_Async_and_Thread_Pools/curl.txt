@@ -1,0 +1,9 @@
+# start: mvn -o spring-boot:run (port 8092). Full script: curl.sh
+curl localhost:8092/fanout                                   # allOf: ~300ms max, not 900ms sum
+curl localhost:8092/proxy/compare                            # self-invocation runs sync (proxy gotcha)
+curl -X POST "localhost:8092/fire-forget/void?fail=true"     # void exception -> uncaught handler
+curl -X POST "localhost:8092/fire-forget/future?fail=true"   # future carries the exception
+curl localhost:8092/context/mdc                              # TaskDecorator keeps MDC across threads
+curl -X POST "localhost:8092/pool/saturate/abort?tasks=12"       # core->queue->max->REJECT
+curl -X POST "localhost:8092/pool/saturate/callerRuns?tasks=12"  # overflow runs on caller (backpressure)
+curl localhost:8092/schedule/status                          # @Scheduled heartbeat

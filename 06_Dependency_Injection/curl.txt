@@ -1,0 +1,10 @@
+# start: mvn spring-boot:run   (port 8086); then run ./curl.sh for the full walkthrough
+curl localhost:8086/di/resolve                 # @Primary vs @Qualifier vs custom @NetBanking
+curl localhost:8086/di/registry                # List/Map collection injection + @Order
+curl -X POST localhost:8086/di/pay/upi  -H 'Content-Type: application/json' -d '{"reference":"ORD-1","amount":1500}'
+curl -X POST localhost:8086/di/pay/card -H 'Content-Type: application/json' -d '{"reference":"ORD-2","amount":9900}'
+curl -X POST localhost:8086/di/pay/crypto -H 'Content-Type: application/json' -d '{"reference":"x","amount":10}'   # 400
+curl localhost:8086/di/styles                  # constructor vs field vs optional setter
+curl localhost:8086/di/scope/prototype         # frozen id vs fresh ObjectProvider id
+curl localhost:8086/di/cycle                   # constructor fails / field resolves / @Lazy resolves
+curl localhost:8086/di/graph                   # leaf-first topological build order

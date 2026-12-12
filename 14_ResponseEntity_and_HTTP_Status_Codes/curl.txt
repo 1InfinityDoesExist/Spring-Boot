@@ -1,0 +1,12 @@
+# start: mvn -o spring-boot:run (port 8094). Full script: curl.sh. Use -i to see status + headers.
+curl -i -X POST localhost:8094/api/orders -H 'Content-Type: application/json' -d '{"customer":"a","product":"keyboard","quantity":2}'  # 201 + Location
+curl -i localhost:8094/api/orders/1                     # 200 + ETag + Cache-Control
+curl -i localhost:8094/api/orders/999                   # 404
+curl -X POST localhost:8094/api/orders -H 'Content-Type: application/json' -d '{"customer":"","product":"keyboard","quantity":0}'  # 400 + field errors
+curl -X POST localhost:8094/api/orders -H 'Content-Type: application/json' -d '{"customer":"b","product":"monitor","quantity":5}'  # 422 problem+json
+curl -i -X POST localhost:8094/api/orders/1/cancel      # 409 (seed order is SHIPPED)
+curl -i -X DELETE localhost:8094/api/orders/2           # 204
+curl -i -X POST localhost:8094/api/reports              # 202 + Location (async job)
+curl localhost:8094/api/orders/1 -H 'Accept: application/xml'  # content negotiation -> XML
+curl -i localhost:8094/api/secure/whoami                # 401 + WWW-Authenticate
+curl localhost:8094/api/status-map                      # the full scenario->code table

@@ -1,0 +1,14 @@
+# start: mvn -o spring-boot:run  (port 8098) — full walkthrough in curl.sh (bash curl.sh)
+# the four cache layers (counts come from Hibernate Statistics):
+curl localhost:8098/api/cache/l1/1          # L1: 1 SELECT, sameInstance=true
+curl localhost:8098/api/cache/l2/1          # L2: tx1=1 SQL, tx2=0 SQL (shared hit)
+curl localhost:8098/api/cache/query-cache   # query cache: run2 = 0 SQL
+# @Cacheable (Spring/Caffeine): MISS slow then HIT fast
+curl localhost:8098/api/plans/gold
+curl localhost:8098/api/plans/gold
+curl localhost:8098/api/plans/stats         # hit ratio
+curl -X DELETE localhost:8098/api/plans/gold  # @CacheEvict delete-on-write
+curl -X POST localhost:8098/api/plans/silver/refresh  # @CachePut
+# ddl-auto + naming strategy
+curl localhost:8098/api/schema/ddl-auto
+curl "localhost:8098/api/schema/columns?table=plans"

@@ -1,0 +1,9 @@
+# start: mvn -o spring-boot:run (port 8091). Full script: curl.sh
+curl localhost:8091/anomaly/ladder                         # 3 phenomena x level shown/prevented
+curl localhost:8091/isolation/proof                        # @Transactional(isolation=) -> JDBC connection
+curl -X POST "localhost:8091/inventory/race/naive?buyers=20&stock=5"       # oversells (lost update)
+curl -X POST "localhost:8091/inventory/race/optimistic?buyers=20&stock=5"  # @Version + retry, correct
+curl -X POST "localhost:8091/inventory/race/pessimistic?buyers=20&stock=5" # SELECT FOR UPDATE, correct
+curl -X POST "localhost:8091/inventory/race/atomic?buyers=20&stock=5"      # conditional UPDATE, correct
+curl -X POST localhost:8091/deadlock/argument-order        # deadlock: one victim
+curl -X POST localhost:8091/deadlock/sorted-order          # safe: both complete

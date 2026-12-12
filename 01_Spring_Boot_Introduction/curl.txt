@@ -1,0 +1,6 @@
+# start:  mvn spring-boot:run          (or: mvn package && java -jar target/sb01-intro-demo-1.0.0.jar)
+# see auto-configuration decisions: mvn spring-boot:run -Dspring-boot.run.arguments=--debug
+
+curl http://localhost:8080/hello
+curl http://localhost:8080/actuator/health
+curl http://localhost:8080/actuator/env | head -50

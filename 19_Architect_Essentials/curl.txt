@@ -1,0 +1,17 @@
+# start: mvn -o spring-boot:run  (port 8099) — full walkthrough in curl.sh (bash curl.sh)
+# the whole stack composed: filter -> @Valid controller -> @Transactional service (outbox) -> JPA
+curl -i -X POST localhost:8099/api/orders -H 'Content-Type: application/json' -d '{"productId":1,"quantity":2}'  # 201 + Location + X-Correlation-Id
+curl localhost:8099/api/orders/1              # DTO out
+curl localhost:8099/api/products/1            # @Cacheable read
+curl -X POST localhost:8099/api/orders -H 'Content-Type: application/json' -d '{"productId":1,"quantity":0}'   # 400 ProblemDetail
+curl -X POST localhost:8099/api/orders -H 'Content-Type: application/json' -d '{"productId":2,"quantity":99}'  # 409 stock
+curl -X POST localhost:8099/api/orders -H 'Content-Type: application/json' -d '{"productId":1,"quantity":250}' # 422 config limit
+curl localhost:8099/api/orders/999            # 404
+# rollback: order + stock + outbox atomic
+curl -X POST "localhost:8099/api/orders?fail=true" -H 'Content-Type: application/json' -d '{"productId":1,"quantity":3}'  # 500, all rolled back
+curl localhost:8099/api/ops/outbox            # outbox PENDING->SENT via @Scheduled relay
+curl localhost:8099/api/ops/config            # active profile + @Validated properties
+curl localhost:8099/actuator/health           # custom shop indicator + liveness/readiness
+curl localhost:8099/actuator/health/liveness
+curl localhost:8099/actuator/health/readiness
+curl localhost:8099/actuator/metrics/shop.orders.placed  # custom Micrometer counter

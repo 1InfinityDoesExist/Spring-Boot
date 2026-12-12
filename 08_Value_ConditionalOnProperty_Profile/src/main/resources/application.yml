@@ -1,0 +1,27 @@
+server:
+  port: 8088
+spring:
+  application:
+    name: sb08-config-demo
+management:
+  endpoints:
+    web:
+      exposure:
+        include: env,configprops,health,info
+app:
+  motd: "hello from the BASE application.yml"
+demo:
+  precedence:
+    value: "from-application.yml"
+features:
+  new-pricing: false
+pay:
+  url: https://sandbox.pay.example
+  timeout: 2s
+  max-payload: 10MB
+  regions:
+    - IN
+    - US
+  retry:
+    attempts: 3
+    backoff: 200ms

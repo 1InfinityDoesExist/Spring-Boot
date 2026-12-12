@@ -1,0 +1,14 @@
+# start: mvn -o spring-boot:run  (port 8096) — H2 in-memory, schema.sql + data.sql auto-run
+# full walkthrough is in curl.sh (bash curl.sh). Quick hits:
+curl localhost:8096/api/orders
+curl localhost:8096/api/orders/1/full
+curl "localhost:8096/api/orders/search?status=PAID&minTotal=1000"
+curl -X POST localhost:8096/api/orders -H 'Content-Type: application/json' -d '{"customerId":1,"total":2599.00}'
+# optimistic guard — run twice, second returns updated:0
+curl -X PUT "localhost:8096/api/orders/3/status?from=NEW&to=PAID"
+curl -X PUT "localhost:8096/api/orders/3/status?from=NEW&to=PAID"
+# batch lesson — compare millis
+curl -X POST "localhost:8096/api/orders/bulk?n=5000&batch=false"
+curl -X POST "localhost:8096/api/orders/bulk?n=5000&batch=true"
+# exception translation — duplicate email -> 409
+curl -X POST localhost:8096/api/customers -H 'Content-Type: application/json' -d '{"email":"ada@codivora.dev","name":"Dup"}'

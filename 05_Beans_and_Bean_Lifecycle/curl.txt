@@ -1,0 +1,3 @@
+# start: mvn spring-boot:run   (port 8085) — lifecycle order prints at startup
+curl localhost:8085/lifecycle
+# stop with Ctrl+C to see @PreDestroy fire

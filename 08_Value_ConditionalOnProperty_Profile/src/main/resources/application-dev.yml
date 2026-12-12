@@ -1,0 +1,7 @@
+app:
+  motd: "hello from the DEV profile file"
+features:
+  new-pricing: true
+pay:
+  url: https://dev.pay.example
+  timeout: 5s

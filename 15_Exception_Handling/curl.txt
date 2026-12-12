@@ -1,0 +1,11 @@
+# start: mvn -o spring-boot:run (port 8095). Full script: curl.sh. Each body shows "handledBy".
+curl localhost:8095/api/orders/1                       # 200 happy path
+curl localhost:8095/api/orders/9                       # 404 (base ApiException handler)
+curl -X POST localhost:8095/api/orders -H 'Content-Type: application/json' -d '{"customer":"a","item":"gpu","quantity":9}'  # 422 (most-specific handler)
+curl -X POST localhost:8095/api/orders/duplicate?idempotencyKey=k9   # 409
+curl -X POST localhost:8095/api/orders -H 'Content-Type: application/json' -d '{"customer":"","item":"","quantity":0}'  # 400 field errors
+curl "localhost:8095/api/orders/search?limit=-1"       # 400 param validation (ConstraintViolation twin)
+curl localhost:8095/api/special/9                      # local @ExceptionHandler beats global advice
+curl localhost:8095/api/orders/teapot                  # 418 via ResponseStatusException
+curl localhost:8095/api/orders/boom                    # 500 reference only — secret stays in the logs
+curl -i -X DELETE localhost:8095/api/orders/1          # 405 (framework, free)
