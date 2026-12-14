@@ -150,13 +150,14 @@ public class OrderJdbcRepository {
 
   public long insertLoop(long customerId, int n) {
     long start = System.nanoTime();
-    for (int i = 0; i < n; i++) {
-      jdbc.update(
-          "INSERT INTO orders(customer_id, status, total) VALUES (?, ?, ?)",
-          customerId,
-          "BULK",
-          BigDecimal.ONE);
-    }
+    IntStream.range(0, n)
+        .forEach(
+            i ->
+                jdbc.update(
+                    "INSERT INTO orders(customer_id, status, total) VALUES (?, ?, ?)",
+                    customerId,
+                    "BULK",
+                    BigDecimal.ONE));
     return (System.nanoTime() - start) / 1_000_000;
   }
 

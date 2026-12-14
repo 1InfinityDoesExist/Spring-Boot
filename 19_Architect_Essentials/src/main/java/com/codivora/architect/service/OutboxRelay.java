@@ -33,16 +33,17 @@ public class OutboxRelay {
       return;
     }
     List<OutboxEvent> pending = outbox.findByStatusOrderByCreatedAt(OutboxStatus.PENDING);
-    for (OutboxEvent event : pending) {
-      log.info(
-          "publishing outbox event id={} type={} aggregateId={} payload={}",
-          event.getId(),
-          event.getType(),
-          event.getAggregateId(),
-          event.getPayload());
-      event.markSent();
-      published.incrementAndGet();
-    }
+    pending.forEach(
+        event -> {
+          log.info(
+              "publishing outbox event id={} type={} aggregateId={} payload={}",
+              event.getId(),
+              event.getType(),
+              event.getAggregateId(),
+              event.getPayload());
+          event.markSent();
+          published.incrementAndGet();
+        });
   }
 
   public int publishedCount() {

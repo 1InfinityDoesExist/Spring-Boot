@@ -8,15 +8,20 @@ import com.codivora.status.exception.OrderNotFoundException;
 import com.codivora.status.exception.ProductNotFoundException;
 import com.codivora.status.model.Order;
 import com.codivora.status.model.OrderStatus;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongFunction;
 import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
+
+  private static final Map<OrderStatus, LongFunction<String>> CANCEL_CONFLICTS =
+      cancelConflicts();
 
   private final Map<Long, Order> orders = new ConcurrentHashMap<>();
   private final Map<String, Integer> catalog =
@@ -77,14 +82,20 @@ public class OrderService {
 
   public Order cancel(long id) {
     Order order = getOrThrow(id);
-    if (order.getStatus() == OrderStatus.SHIPPED) {
-      throw new OrderConflictException("order " + id + " already shipped and cannot be cancelled");
-    }
-    if (order.getStatus() == OrderStatus.CANCELLED) {
-      throw new OrderConflictException("order " + id + " is already cancelled");
+    LongFunction<String> conflict = CANCEL_CONFLICTS.get(order.getStatus());
+    if (conflict != null) {
+      throw new OrderConflictException(conflict.apply(id));
     }
     order.cancel();
     return order;
+  }
+
+  private static Map<OrderStatus, LongFunction<String>> cancelConflicts() {
+    Map<OrderStatus, LongFunction<String>> conflicts = new EnumMap<>(OrderStatus.class);
+    conflicts.put(
+        OrderStatus.SHIPPED, id -> "order " + id + " already shipped and cannot be cancelled");
+    conflicts.put(OrderStatus.CANCELLED, id -> "order " + id + " is already cancelled");
+    return conflicts;
   }
 
   public record ReplaceResult(Order order, boolean created) {}

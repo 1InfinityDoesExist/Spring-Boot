@@ -1,5 +1,7 @@
 package com.codivora.di.cycle;
 
+import java.util.Objects;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Lazy;
@@ -43,11 +45,12 @@ public class CircularDependencyProbe {
   }
 
   private static String rootType(Throwable error) {
-    Throwable cause = error;
-    while (cause.getCause() != null) {
-      cause = cause.getCause();
-    }
-    return cause.getClass().getSimpleName();
+    return Stream.iterate(error, Throwable::getCause)
+        .takeWhile(Objects::nonNull)
+        .reduce((outer, inner) -> inner)
+        .orElse(error)
+        .getClass()
+        .getSimpleName();
   }
 
   static class ConstructorA {

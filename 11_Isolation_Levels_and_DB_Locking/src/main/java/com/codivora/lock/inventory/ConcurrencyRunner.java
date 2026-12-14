@@ -1,9 +1,12 @@
 package com.codivora.lock.inventory;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -14,9 +17,15 @@ public class ConcurrencyRunner {
   private static final int MAX_OPTIMISTIC_ATTEMPTS = 20;
 
   private final InventoryService inventory;
+  private final Map<Strategy, Function<AtomicInteger, BuyOutcome>> attempts;
 
   public ConcurrencyRunner(InventoryService inventory) {
     this.inventory = inventory;
+    this.attempts = new EnumMap<>(Strategy.class);
+    attempts.put(Strategy.NAIVE, retries -> inventory.naiveBuy());
+    attempts.put(Strategy.PESSIMISTIC, retries -> inventory.pessimisticBuy());
+    attempts.put(Strategy.ATOMIC, retries -> inventory.atomicBuy());
+    attempts.put(Strategy.OPTIMISTIC, this::optimisticWithRetry);
   }
 
   public RaceResult run(String strategyName, int buyers, int startStock) {
@@ -71,12 +80,7 @@ public class ConcurrencyRunner {
   }
 
   private BuyOutcome attempt(Strategy strategy, AtomicInteger retries) {
-    return switch (strategy) {
-      case NAIVE -> inventory.naiveBuy();
-      case PESSIMISTIC -> inventory.pessimisticBuy();
-      case ATOMIC -> inventory.atomicBuy();
-      case OPTIMISTIC -> optimisticWithRetry(retries);
-    };
+    return attempts.get(strategy).apply(retries);
   }
 
   private BuyOutcome optimisticWithRetry(AtomicInteger retries) {
